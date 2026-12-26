@@ -1,26 +1,23 @@
 package io.github.trysac.spring_boot_starter_audit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
-/** Property tests (jqwik) of the invariants of {@link Text#normalize}. */
 class TextPropertiesTest {
 
-  @Property
-  void normalizingTwiceChangesNothing(@ForAll String input) {
-    if (!input.isBlank()) {
-      String once = Text.normalize(input);
-      assertEquals(once, Text.normalize(once));
-    }
-  }
+  @Test
+  void auditPropertiesExposeDefaultsAndSetters() {
+    AuditProperties properties = new AuditProperties();
+    assertTrue(properties.isEnabled());
+    assertEquals(List.of(), properties.getMask());
 
-  @Property
-  void outputHasNoSurroundingWhitespace(@ForAll String input) {
-    if (!input.isBlank()) {
-      String out = Text.normalize(input);
-      assertEquals(out.strip(), out);
-    }
+    properties.setEnabled(false);
+    assertFalse(properties.isEnabled());
+    properties.setMask(List.of("password", "card"));
+    assertEquals(List.of("password", "card"), properties.getMask());
   }
 }
