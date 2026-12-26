@@ -62,7 +62,7 @@ public class AuditPublisher {
    */
   void recordFailure(Throwable error) {
     failures.incrementAndGet();
-    logger.error("audit audit failed", error);
+    logger.error("audit failed", error);
   }
 
   /**
@@ -83,6 +83,10 @@ public class AuditPublisher {
     return actorProvider.getActor();
   }
 
+  private static boolean isMasked(List<String> mask, String field) {
+    return mask.stream().anyMatch(name -> name.equalsIgnoreCase(field));
+  }
+
   private AuditEvent applyMask(AuditEvent event) {
     if (!(event instanceof EntityChanged entityChanged)) {
       return event;
@@ -95,7 +99,7 @@ public class AuditPublisher {
         entityChanged.getChanges().stream()
             .map(
                 change ->
-                    mask.contains(change.getField())
+                    isMasked(mask, change.getField())
                         ? new FieldChange(change.getField(), MASKED, MASKED)
                         : change)
             .toList();

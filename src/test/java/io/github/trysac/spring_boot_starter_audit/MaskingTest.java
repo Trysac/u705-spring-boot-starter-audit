@@ -51,6 +51,28 @@ class MaskingTest {
             });
   }
 
+  @Test
+  void masksFieldNamesIgnoringCase() {
+    contextRunner
+        .withPropertyValues("audit.mask=Password")
+        .run(
+            context -> {
+              AuditPublisher publisher = context.getBean(AuditPublisher.class);
+              TestSink testSink = context.getBean(TestSink.class);
+              publisher.publish(
+                  new EntityChanged(
+                      "User",
+                      "1",
+                      EntityChanged.ChangeType.UPDATED,
+                      List.of(new FieldChange("password", "old", "new")),
+                      "actor"));
+
+              EntityChanged received = (EntityChanged) testSink.getLastEvent();
+              assertEquals("***", received.getChanges().get(0).getOldValue());
+              assertEquals("***", received.getChanges().get(0).getNewValue());
+            });
+  }
+
   @Configuration(proxyBeanMethods = false)
   static class TestConfig {
 
