@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added Spring Boot starter for auditing endpoint calls and JPA entity changes with masking and pluggable sink.
 - Initial project structure from the factory utility template.

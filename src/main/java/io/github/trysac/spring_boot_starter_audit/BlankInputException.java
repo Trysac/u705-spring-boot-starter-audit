@@ -1,11 +1,11 @@
 package io.github.trysac.spring_boot_starter_audit;
 
-/** The input is empty or holds only whitespace. */
-public final class BlankInputException extends IllegalArgumentException {
+/** Placeholder for template compatibility (not used). */
+public class BlankInputException extends RuntimeException {
 
   private static final long serialVersionUID = 1L;
 
-  /** Creates the exception with the message {@code input is blank}. */
+  /** Creates an exception reporting blank input. */
   public BlankInputException() {
     super("input is blank");
   }

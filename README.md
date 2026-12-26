@@ -1,53 +1,105 @@
-# spring-boot-starter-audit
+# Spring Boot Starter Audit
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/u705-spring-boot-starter-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/u705-spring-boot-starter-audit/actions/workflows/ci.yml)
+A Spring Boot starter that records endpoint calls and entity changes as typed audit events, with pluggable sinks, actor resolution, and sensitive field masking.
 
-Spring Boot starter that records endpoint calls and entity changes as typed audit events, with masking and a pluggable sink
+## Installation
 
-## Problem
+The library is not yet published to a public repository. To use it, clone this repository and install it locally:
 
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+```bash
+git clone https://github.com/Trysac/u705-spring-boot-starter-audit.git
+cd u705-spring-boot-starter-audit
+mvn install
+```
 
-## Install
-
-Maven coordinates `io.github.trysac:spring-boot-starter-audit`. Until it is published to Maven Central, build
-it from a release tag with `mvn install`, then declare:
+Then add the dependency to your project:
 
 ```xml
 <dependency>
-  <groupId>io.github.trysac</groupId>
-  <artifactId>spring-boot-starter-audit</artifactId>
-  <version>0.1.0</version>
+    <groupId>io.github.trysac</groupId>
+    <artifactId>spring-boot-starter-audit</artifactId>
+    <version>0.1.0</version>
 </dependency>
 ```
 
-Requires Java 21 or newer. No dependencies outside the standard library.
-
 ## Usage
 
+### Endpoint Auditing
+
+Annotate controller methods with `@Audited`:
+
 ```java
-import io.github.trysac.spring_boot_starter_audit.Text;
+@RestController
+public class OrderController {
 
-// normalize trims surrounding whitespace and lower-cases the text.
-String name = Text.normalize("  Hello World "); // "hello world"
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text.normalize("   "); // throws BlankInputException ("input is blank")
+    @GetMapping("/orders/{id}")
+    @Audited("order.create")
+    public Order getOrder(@PathVariable String id) {
+        // ...
+    }
+}
 ```
+
+Each call publishes an `EndpointCalled` event with action, HTTP method, path template, status, duration, and outcome.
+
+### Entity Auditing
+
+Annotate JPA entities with `@AuditedEntity`:
+
+```java
+@Entity
+@AuditedEntity
+public class Order {
+    @Id @GeneratedValue private Long id;
+    private String item;
+    private int amount;
+    // getters, setters
+}
+```
+
+Saving, updating, or deleting such an entity publishes an `EntityChanged` event. Updates include only the changed fields with old and new values.
+
+### Masking Sensitive Fields
+
+Configure fields to be masked in configuration:
+
+```properties
+audit.mask=password,card
+```
+
+Values of these fields appear as `***` in entity events.
+
+### Custom Actor Provider
+
+Provide a bean of type `ActorProvider` to supply the actor (user). Default is `anonymous`.
+
+### Custom Sink
+
+Provide a bean of type `AuditSink` to replace the default sink (which logs JSON to logger `audit`).
+
+### Configuration Properties
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| `audit.enabled` | `true` | Enable/disable auditing. |
+| `audit.mask` | empty | List of field names to mask. |
+
+## How to Verify
+
+Run the tests:
+
+```bash
+mvn test
+```
+
+Ensure that JaCoCo coverage is at least 80%:
+
+```bash
+java scripts/Check.java
+```
+
+Conformance tests (tagged `conformance`) are excluded by default and only run in CI.
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
-
-## How to verify
-
-Run `make ci` from the repository root. It runs the same gate as the factory and CI, and it must pass before a pull request.
-
-## License
-
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for design details.
