@@ -11,3 +11,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Added Spring Boot starter for auditing endpoint calls and JPA entity changes with masking and pluggable sink.
 - Initial project structure from the factory utility template.
+- Changed: `com.h2database:h2` is now `test` scope, so H2 is no longer shipped to library consumers.
